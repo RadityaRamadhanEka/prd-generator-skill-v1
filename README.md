@@ -77,5 +77,6 @@ Salin folder `skills/prd-generator/` ke:
 
 ---
 
-## Referensi & Inspirasi GitHub
-Lihat detail hasil riset di [docs/github-research.md](./docs/github-research.md).
+## Referensi & Roadmap
+- Hasil riset & perbandingan repo GitHub: [docs/github-research.md](./docs/github-research.md)
+- Rencana pengembangan (v1.1 & v2.0): [docs/ROADMAP.md](./docs/ROADMAP.md)
