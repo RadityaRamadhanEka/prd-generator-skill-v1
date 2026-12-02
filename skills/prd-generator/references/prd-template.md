@@ -1,6 +1,7 @@
 # Master Template: PRD - Project Requirements Document
 
 Gunakan struktur ini sebagai kerangka wajib output PRD. Sesuaikan nama fase dan peran aktor dengan domain proyek yang diminta.
+*(Untuk proyek **Brownfield**, tambahkan tag `[EXISTING]`, `[NEW]`, atau `[ALTER]` di samping nama modul, endpoint, dan tabel pada Bab 5 & Bab 6.)*
 
 ---
 
@@ -10,6 +11,7 @@ Gunakan struktur ini sebagai kerangka wajib output PRD. Sesuaikan nama fase dan 
 | Atribut | Detail |
 | :--- | :--- |
 | **Versi Dokumen** | v1.0 (Draft / Final) |
+| **Mode Proyek** | Greenfield / Brownfield |
 | **Tanggal** | YYYY-MM-DD |
 | **Status** | Discovery / Ready for Engineering |
 | **Target Tech Stack** | [Backend / Frontend / Database / Infra] |
@@ -85,7 +87,7 @@ Semua NFR wajib memiliki angka/standar yang terukur (`NFR-XX`).
 ### Fase 2 - [Nama Fase 2, misal: Checkout & Pelacakan]
 - **Tujuan Fase:** [...]
 - **Daftar Fitur:**
-  - `F2-01` **[Nama Fitur]**: [Sertakan state machine status, misal: `PENDING -> PAID -> PACKED -> SHIPPED -> DELIVERED / CANCELLED`, serta mekanisme locking stok & idempotency]
+  - `F2-01` **[Nama Fitur]**: [Sertakan mekanisme locking stok & idempotency] -> *Maps to: `FR-XX`*
   - `F2-02` **[Nama Fitur]**: [...]
 
 ### Fase 3 - [Nama Fase 3, misal: Riwayat & Chat]
@@ -97,6 +99,27 @@ Semua NFR wajib memiliki angka/standar yang terukur (`NFR-XX`).
 - **Tujuan Fase:** [...]
 - **Daftar Fitur:**
   - `F4-01` **[Nama Fitur]**: [...]
+
+### State Transition Matrix (Entitas Berstatus Kompleks)
+Wajib diisi jika terdapat entitas transaksi/siklus hidup (misal `Order`, `Payment`, `Shipment`).
+
+```mermaid
+stateDiagram-v2
+    [*] --> PENDING
+    PENDING --> PAID : payment_verified
+    PENDING --> CANCELLED : expired_or_cancelled
+    PAID --> PROCESSED : seller_accepts
+    PROCESSED --> SHIPPED : tracking_added
+    SHIPPED --> DELIVERED : buyer_confirms_or_courier_delivered
+    DELIVERED --> [*]
+    CANCELLED --> [*]
+```
+
+| State Awal | Event / Aksi | State Tujuan | Aktor / Pemicu | Guard / Syarat |
+| :--- | :--- | :--- | :--- | :--- |
+| `PENDING` | `payment_verified` | `PAID` | Payment Webhook | Signature valid & nominal cocok |
+| `PENDING` | `expired_or_cancelled` | `CANCELLED` | User / Cron Job | Kembalikan stok secara atomik |
+| `PAID` | `seller_accepts` | `PROCESSED` | Pemilik Toko | `store_id` cocok dengan pemilik |
 
 ---
 
@@ -125,8 +148,8 @@ flowchart TD
     B --> C["Proses Order / Update Status"]
 ```
 
-### 4.3 Urutan Rilis Sesuai Fase
-Jelaskan urutan deployment, dependensi antar fase, dan *Definition of Done* (kriteria rilis).
+### 4.3 Urutan Rilis Sesuai Fase & Verification Strategy
+Jelaskan urutan deployment, dependensi antar fase, dan strategi pengujian wajib per fase.
 
 ```mermaid
 flowchart LR
@@ -135,12 +158,12 @@ flowchart LR
     P3 --> P4["Fase 4: Kelola Toko & Akun"]
 ```
 
-| Fase | Ruang Lingkup Rilis | Dependensi Teknis | Kriteria Rilis (Exit Criteria) |
+| Fase | Ruang Lingkup Rilis | Dependensi Teknis | Kriteria Rilis & Test Strategy Wajib |
 | :--- | :--- | :--- | :--- |
-| **Fase 1** | ... | Setup Auth dasar, DB inti, Storage gambar | Flow utama Fase 1 lulus integration test |
-| **Fase 2** | ... | Tabel & API Fase 1 + Payment/Webhook Sandbox | Simulasi pembayaran, race-condition stok, & update status lulus |
-| **Fase 3** | ... | Data order Fase 2 + WebSocket/Realtime layer | Riwayat akurat & pesan realtime terkirim tanpa duplikasi |
-| **Fase 4** | ... | RBAC role toko + seluruh modul order | Audit permission (anti-IDOR) & dashboard operasional lulus |
+| **Fase 1** | ... | Setup Auth dasar, DB inti, Storage gambar | Integration test API katalog/cart + validasi stok > 0 |
+| **Fase 2** | ... | Tabel & API Fase 1 + Payment/Webhook Sandbox | Concurrency test race-condition stok, idempotency retry test, HMAC webhook test |
+| **Fase 3** | ... | Data order Fase 2 + WebSocket/Realtime layer | Snapshot harga historis & pengiriman pesan realtime tanpa duplikasi |
+| **Fase 4** | ... | RBAC role toko + seluruh modul order | Audit permission anti-IDOR lintas toko & E2E operasional seller |
 
 ---
 
@@ -160,18 +183,38 @@ flowchart LR
 ```
 
 ### 5.2 Tech Stack & Komponen Utama
-| Layer | Pilihan Teknologi | Tanggung Jawab Utama |
-| :--- | :--- | :--- |
-| **Frontend** | [...] | UI/UX, state management, form validation |
-| **Backend API** | [...] | Business logic, auth/RBAC, REST/WebSocket API |
-| **Database** | [...] | Transactional persistence & relational integrity |
-| **Cache / Realtime** | [...] | Session/rate-limit, pub/sub chat & notifikasi |
-| **Object Storage** | [...] | Asset media (foto produk, bukti bayar, lampiran chat) |
+| Layer | Pilihan Teknologi | Status *(Brownfield)* | Tanggung Jawab Utama |
+| :--- | :--- | :--- | :--- |
+| **Frontend** | [...] | `[NEW]` | UI/UX, state management, form validation |
+| **Backend API** | [...] | `[NEW]` | Business logic, auth/RBAC, REST/WebSocket API |
+| **Database** | [...] | `[NEW]` | Transactional persistence & relational integrity |
+| **Cache / Realtime** | [...] | `[NEW]` | Session/rate-limit, pub/sub chat & notifikasi |
+| **Object Storage** | [...] | `[NEW]` | Asset media (foto produk, bukti bayar, lampiran chat) |
 
-### 5.3 Batas Modul & Kontrak API Utama
-- **Modul Auth & Account**: `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `GET /api/v1/me`
+### 5.3 Batas Modul, Kontrak API & Standard Error Codes
+- **Modul Auth & Account `[NEW/EXISTING]`**: `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `GET /api/v1/me`
 - **Modul [Nama Modul]**: [Daftar endpoint inti + metode HTTP + peran yang diizinkan]
 - **Webhook & Background Jobs**: [Daftar webhook eksternal dengan verifikasi signature & worker async seperti expired-order cleanup]
+
+#### Format Error Standar & Katalog Kode Error
+```json
+{
+  "error": {
+    "code": "STOCK_INSUFFICIENT",
+    "message": "Stok produk tidak mencukupi untuk jumlah yang diminta.",
+    "request_id": "req_01J..."
+  }
+}
+```
+
+| HTTP Status | Error Code | Kapan Terjadi | Penanganan Client / Retry |
+| :--- | :--- | :--- | :--- |
+| `400` | `VALIDATION_ERROR` | Input tidak valid / format salah | Tampilkan pesan per field |
+| `401` | `UNAUTHORIZED` | Token hilang / kadaluarsa | Redirect login / refresh token |
+| `403` | `FORBIDDEN_RESOURCE` | Akses resource milik user/toko lain (anti-IDOR) | Tolak & log audit |
+| `409` | `STOCK_INSUFFICIENT` | Stok habis saat atomic decrement checkout | Refresh keranjang & tampilkan sisa stok |
+| `409` | `DUPLICATE_IDEMPOTENCY_KEY` | Request checkout dikirim ulang dengan key sama | Kembalikan hasil order sebelumnya |
+| `422` | `INVALID_STATE_TRANSITION` | Transisi status ilegal (misal `CANCELLED` -> `SHIPPED`) | Tolak mutasi & sinkronkan status terbaru |
 
 ### 5.4 Keamanan & Ketahanan Sistem (`ARCH-SEC`)
 - **Otorisasi**: Middleware RBAC + ownership check (`WHERE id = :id AND owner_id = :user_id`).
@@ -191,10 +234,10 @@ erDiagram
 ```
 
 ### 6.2 Ringkasan Entitas & Aturan Integritas
-| Tabel | Deskripsi | Relasi & Kebijakan `ON DELETE` | Index Penting |
-| :--- | :--- | :--- | :--- |
-| `users` | Data akun pengguna & peran | - | `UNIQUE(email)` |
-| `...` | ... | `FK -> ... (ON DELETE RESTRICT/CASCADE)` | `INDEX(...)` |
+| Tabel | Status *(Brownfield)* | Deskripsi | Relasi & Kebijakan `ON DELETE` | Index Penting |
+| :--- | :--- | :--- | :--- | :--- |
+| `users` | `[NEW]` | Data akun pengguna & peran | - | `UNIQUE(email)` |
+| `...` | `[NEW/ALTER]` | ... | `FK -> ... (ON DELETE RESTRICT/CASCADE)` | `INDEX(...)` |
 
 ### 6.3 DDL SQL (Referensi Implementasi)
 Sertakan skema SQL lengkap (`CREATE TABLE`, tipe presisi, `NOT NULL`, `DEFAULT`, `CHECK`, `FOREIGN KEY`, dan `CREATE INDEX`) untuk seluruh entitas di Fase 1–[N].
