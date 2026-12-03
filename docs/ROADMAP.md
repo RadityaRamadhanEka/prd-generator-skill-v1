@@ -69,14 +69,47 @@ Dokumen ini berisi rencana peningkatan **PRD Generator (`prd-generator`)** dari 
 - [x] Tambah `scripts/install-global.sh` untuk pengguna macOS/Linux (pendamping `install-global.ps1`).
 - [x] Tambah `CONTRIBUTING.md` singkat.
 - [x] Tambah contoh output PRD penuh di `examples/ecommerce-prd.md` (lulus `validate_prd.py --strict`).
+- [x] Sinkronkan skill ke global (`~/.gemini/config/skills/prd-generator`) & push tag `v1.1.0` ke GitHub.
 
 ---
 
-## Rencana Jangka Menengah: v2.0 (Automation, Dialects & Handoff)
-- [ ] **CI Skill Linter (`.github/workflows/validate.yml`)**: Otomatis validasi YAML frontmatter `SKILL.md`, link relatif `references/`, dan unit test (`tests/`) untuk `validate_prd.py` pada setiap push/PR.
-- [ ] **Multi-Dialect Database Support (`references/schema-dialects.md`)**: Opsi output schema selain PostgreSQL DDL (Prisma, Drizzle ORM, MySQL).
-- [ ] **PRD-to-Tasks Handoff (`tasks.md`)**: Pemecahan otomatis Fase 1–N menjadi sprint/task backlog siap coding.
-- [ ] **Domain Presets di `references/presets/`**:
-  - `preset-saas-multitenant.md` (tenant isolation, subscription/billing, RBAC)
-  - `preset-ai-rag-app.md` (ingestion pipeline, vector DB, eval/guardrails, token budget)
-  - `preset-internal-tools.md` (approval workflow, audit log, SSO)
+## Target Sesi Besok: Verifikasi Nyata & Fondasi v2.0
+
+### 1. Uji Pakai Skill di Proyek Nyata (Smoke Test 3 Mode)
+- [ ] **Greenfield Mode**: Tes generate PRD baru dari nol di chat baru dan cek hasil `validate_prd.py --strict`.
+- [ ] **Brownfield Mode**: Buka salah satu repo proyek yang sudah ada di workspace, lalu tes scan stack + tag `[EXISTING]` / `[NEW]` / `[ALTER]`.
+- [ ] **Review / Audit Mode**: Tes audit dokumen PRD lama hingga menghasilkan laporan temuan + patch.
+
+### 2. Poles Halaman Repo Open-Source di GitHub
+- [ ] Isi **Description** & **Topics** di bagian *About* repo (`agent-skills`, `skill-md`, `prd-generator`, `software-engineering`, `antigravity`, `claude-code`, `mermaid`).
+- [ ] Buat **GitHub Release** resmi dari tag `v1.1.0` beserta ringkasan changelog.
+
+---
+
+## Rencana Pengembangan: v2.0 (Automation, Dialects & Handoff)
+
+### 1. Unit Tests & GitHub Actions CI (`tests/` & `.github/workflows/validate.yml`)
+- [ ] Tambah `tests/test_validate_prd.py` beserta fixture `prd-valid.md` dan `prd-broken.md` (uji deteksi error bab, SQL traps, Mermaid HTML, placeholder, dan traceability).
+- [ ] Tambah workflow `.github/workflows/validate.yml` untuk otomatis menjalankan test `validate_prd.py`, validasi `examples/ecommerce-prd.md --strict`, cek YAML frontmatter `SKILL.md`, dan cek link relatif `references/` di setiap push/PR.
+
+### 2. Multi-Dialect Database Support (`skills/prd-generator/references/schema-dialects.md`)
+- [ ] Tambah referensi aturan & contoh konversi skema Bab 6 untuk **Prisma**, **Drizzle ORM**, dan **MySQL** (selain default PostgreSQL DDL).
+- [ ] Sesuaikan `validate_prd.py` agar mengenali blok Prisma/Drizzle/MySQL jika dialect non-PostgreSQL dipilih.
+
+### 3. PRD-to-Tasks Handoff & Change-Impact Mode (`SKILL.md`)
+- [ ] **PRD-to-Tasks Mode (`tasks.md`)**: Opsi tahap lanjutan pasca PRD final untuk memecah Fase 1–N, kontrak API, dan migrasi DB menjadi task backlog berurutan siap coding / import ke GitHub Issues.
+- [ ] **Change-Impact / Diff Mode**: Alur khusus saat ada perubahan requirement pada proyek berjalan untuk memetakan dampak ke endpoint, `ALTER TABLE`, dan regression test.
+
+### 4. Domain Presets & Packaging (`references/presets/` & Distribusi)
+- [ ] `preset-saas-multitenant.md` (tenant isolation, subscription/billing, RBAC)
+- [ ] `preset-ai-rag-app.md` (ingestion pipeline, vector DB, eval/guardrails, token budget)
+- [ ] `preset-internal-tools.md` (approval workflow, audit log, SSO)
+- [ ] Uji kompatibilitas instalasi via `npx skills add <username>/<repo> --skill prd-generator` dan evaluasi opsi packaging `plugin.json`.
+
+---
+
+## Catatan Urutan Eksekusi untuk Sesi Besok
+1. Lakukan uji coba **Greenfield / Brownfield / Review Mode** dan catat bila ada celah prompt di `SKILL.md`.
+2. Buat `tests/` + `.github/workflows/validate.yml` dan pastikan CI hijau di GitHub.
+3. Tambah `references/schema-dialects.md` (Prisma, Drizzle, MySQL) dan mode `PRD-to-Tasks`.
+4. Update `README.md`, sinkronkan via `.\scripts\install-global.ps1`, lalu rilis tag `v2.0.0`.
