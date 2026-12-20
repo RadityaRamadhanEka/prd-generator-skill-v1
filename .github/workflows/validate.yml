@@ -1,0 +1,47 @@
+name: Validate PRD Skill
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate example PRD (strict)
+        run: python skills/prd-generator/scripts/validate_prd.py examples/ecommerce-prd.md --strict
+
+      - name: Validate SKILL.md frontmatter and relative links
+        run: |
+          python - <<'EOF'
+          import pathlib
+          import re
+
+          skill_path = pathlib.Path("skills/prd-generator/SKILL.md")
+          text = skill_path.read_text(encoding="utf-8")
+
+          m = re.match(r"^---\r?\n(.*?)\r?\n---", text, re.S)
+          assert m, "Missing YAML frontmatter in SKILL.md"
+
+          fm = m.group(1)
+          name_m = re.search(r"^name:\s*([a-z0-9-]+)\s*$", fm, re.M)
+          assert name_m, "Frontmatter name must be lowercase hyphen-case"
+          assert re.search(r"^description:\s*.+", fm, re.M), "Missing description in frontmatter"
+
+          for link in re.findall(r"\]\(\./([^)]+)\)", text):
+              target = skill_path.parent / link
+              assert target.exists(), f"Broken relative link in SKILL.md: ./{link}"
+
+          print("SKILL.md frontmatter and links OK:", name_m.group(1))
+          EOF
