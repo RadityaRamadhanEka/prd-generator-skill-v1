@@ -19,6 +19,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Run validator unit tests
+        run: python -m unittest discover -s tests -v
+
       - name: Validate example PRD (strict)
         run: python skills/prd-generator/scripts/validate_prd.py examples/ecommerce-prd.md --strict
 
