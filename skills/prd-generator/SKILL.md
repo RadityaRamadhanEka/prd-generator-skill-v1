@@ -65,6 +65,7 @@ Pastikan setiap fitur di **Core Features** memiliki pasangan yang konsisten di:
 
 ### Tahap 4: Penulisan Dokumen PRD
 Baca dan ikuti struktur wajib di [references/prd-template.md](./references/prd-template.md).
+Jika butuh padanan skema database non-PostgreSQL (**MySQL 8.0**, **Prisma**, atau **Drizzle ORM**), rujuk [references/schema-dialects.md](./references/schema-dialects.md).
 Jika butuh acuan contoh pengisian proyek multi-fase (seperti e-commerce: Katalog & Keranjang → Checkout & Pelacakan → Riwayat & Chat → Kelola Toko & Akun), rujuk [references/example-ecommerce.md](./references/example-ecommerce.md).
 
 **Aturan Penulisan Wajib:**

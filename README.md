@@ -1,5 +1,8 @@
 # PRD Generator (Engineering-Grade Agent Skill) — v1.1
 
+[![Validate PRD Skill](https://github.com/RadityaRamadhanEka/prd-generator-skill-v1/actions/workflows/validate.yml/badge.svg)](https://github.com/RadityaRamadhanEka/prd-generator-skill-v1/actions/workflows/validate.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
 Custom AI Agent Skill (`SKILL.md`) untuk **Software Engineer** yang menghasilkan, memperbarui, dan mengaudit **PRD (Project Requirements Document)** terstruktur, siap diimplementasikan, dan tervalidasi secara deterministik sebelum masuk tahap coding.
 
 Kompatibel dengan **Google Antigravity**, **Claude Code**, **Cursor**, **Windsurf**, **OpenCode**, dan agen lain yang mendukung standar `SKILL.md`.
@@ -33,6 +36,9 @@ Kompatibel dengan **Google Antigravity**, **Claude Code**, **Cursor**, **Windsur
 PRD GENERATOR - V1/
 ├── .agents/
 │   └── skills.json                      # Registrasi otomatis skill untuk Antigravity workspace
+├── .github/
+│   └── workflows/
+│       └── validate.yml                 # CI GitHub Actions (unittest + validasi contoh & SKILL.md)
 ├── docs/
 │   ├── github-research.md               # Hasil riset & perbandingan repo skill PRD di GitHub
 │   └── ROADMAP.md                       # Roadmap pengembangan v1.0, v1.1, dan v2.0
@@ -48,9 +54,15 @@ PRD GENERATOR - V1/
 │       │   └── validate_prd.py          # Validator deterministik Python (zero-dependency)
 │       └── references/
 │           ├── prd-template.md          # Master template 6 bab PRD
+│           ├── schema-dialects.md       # Padanan skema MySQL 8.0, Prisma & Drizzle ORM
 │           ├── quality-checklist.md     # Minesweeper audit checklist (pre-engineering gate)
 │           └── example-ecommerce.md     # Ringkasan referensi proyek e-commerce 4 fase
+├── tests/
+│   ├── fixtures/
+│   │   └── prd-broken.md                # Fixture uji PRD cacat
+│   └── test_validate_prd.py             # Unit test validator PRD
 ├── .gitignore
+├── CHANGELOG.md
 ├── CONTRIBUTING.md
 ├── LICENSE                              # MIT License
 └── README.md

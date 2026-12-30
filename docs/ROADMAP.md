@@ -89,11 +89,11 @@ Dokumen ini berisi rencana peningkatan **PRD Generator (`prd-generator`)** dari 
 ## Rencana Pengembangan: v2.0 (Automation, Dialects & Handoff)
 
 ### 1. Unit Tests & GitHub Actions CI (`tests/` & `.github/workflows/validate.yml`)
-- [ ] Tambah `tests/test_validate_prd.py` beserta fixture `prd-valid.md` dan `prd-broken.md` (uji deteksi error bab, SQL traps, Mermaid HTML, placeholder, dan traceability).
-- [ ] Tambah workflow `.github/workflows/validate.yml` untuk otomatis menjalankan test `validate_prd.py`, validasi `examples/ecommerce-prd.md --strict`, cek YAML frontmatter `SKILL.md`, dan cek link relatif `references/` di setiap push/PR.
+- [x] Tambah `tests/test_validate_prd.py` beserta fixture `tests/fixtures/prd-broken.md` (uji deteksi error bab, SQL traps, Mermaid HTML, placeholder, dan traceability).
+- [x] Tambah workflow `.github/workflows/validate.yml` untuk otomatis menjalankan test `validate_prd.py`, validasi `examples/ecommerce-prd.md --strict`, cek YAML frontmatter `SKILL.md`, dan cek link relatif `references/` di setiap push/PR.
 
 ### 2. Multi-Dialect Database Support (`skills/prd-generator/references/schema-dialects.md`)
-- [ ] Tambah referensi aturan & contoh konversi skema Bab 6 untuk **Prisma**, **Drizzle ORM**, dan **MySQL** (selain default PostgreSQL DDL).
+- [x] Tambah referensi aturan & contoh konversi skema Bab 6 untuk **Prisma**, **Drizzle ORM**, dan **MySQL** (selain default PostgreSQL DDL) serta tautkan dari `SKILL.md`.
 - [ ] Sesuaikan `validate_prd.py` agar mengenali blok Prisma/Drizzle/MySQL jika dialect non-PostgreSQL dipilih.
 
 ### 3. PRD-to-Tasks Handoff & Change-Impact Mode (`SKILL.md`)
